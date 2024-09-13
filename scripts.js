@@ -40,10 +40,10 @@ const restoreTab = document.getElementById('restore-tab');
 const backupContent = document.getElementById('backup-content');
 const restoreContent = document.getElementById('restore-content');
 const fileInput = document.getElementById('file-input');
-const fileDrop = document.getElementById('file-drop');
 const shareHeader = document.getElementById('share-header');
+const shareFilesSelect = document.getElementById('share-files-select');
 const shareFilesInput = document.getElementById('share-files');
-const toggleFallbackBtn = document.getElementById('toggle-fallback');
+const toggleFallback = document.getElementById('toggle-fallback');
 const manualShareInput = document.getElementById('manual-share-input');
 const encryptBtn = document.getElementById('encrypt-btn');
 const fileList = document.getElementById('file-list');
@@ -63,14 +63,18 @@ let selectedEncryptedFile;
 
 // Toggle between backup and restore tabs
 const toggleTab = (showBackup) => {
-    backupContent.style.display = showBackup ? 'block' : 'none';
-    restoreContent.style.display = showBackup ? 'none' : 'block';
+    backupContent.classList.toggle('active', showBackup);
+    restoreContent.classList.toggle('active', !showBackup);
     backupTab.classList.toggle('active-tab', showBackup);
     restoreTab.classList.toggle('active-tab', !showBackup);
 };
 
 backupTab.addEventListener('click', () => toggleTab(true));
 restoreTab.addEventListener('click', () => toggleTab(false));
+
+toggleFallback.addEventListener('change', (event) => {
+    manualShareInput.classList.toggle('hidden', !event.target.checked);
+});
 
 // Display notifications
 function showNotification(message) {
@@ -96,39 +100,11 @@ function updateFileList() {
     fileList.innerHTML = selectedFile ? `<li>${selectedFile.name}</li>` : 'No files selected.';
 }
 
-// File selection and drag-drop handling
-fileDrop.addEventListener('dragover', (event) => {
-    event.preventDefault();
-    fileDrop.style.borderColor = '#0056b3';
-});
-
-fileDrop.addEventListener('dragleave', () => {
-    fileDrop.style.borderColor = '#007BFF';
-});
-
-fileDrop.addEventListener('drop', (event) => {
-    event.preventDefault();
-    fileDrop.style.borderColor = '#007BFF';
-    selectedFile = event.dataTransfer.files[0];
-    updateFileList();
-});
-
 document.getElementById('file-select').addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', (event) => {
     selectedFile = event.target.files[0];
     updateFileList();
-});
-
-// --- SHARING MODE TOGGLE ---
-
-// Toggle between manual input and file input modes
-toggleFallbackBtn.addEventListener('click', () => {
-    useManualInput = !useManualInput;
-    manualShareInput.style.display = useManualInput ? 'block' : 'none';
-    shareFilesInput.style.display = useManualInput ? 'none' : 'block';
-    addShareBtn.style.display = useManualInput ? 'block' : 'none';
-    removeShareBtn.style.display = useManualInput ? 'block' : 'none';
 });
 
 // --- FILE ENCRYPTION ---
@@ -140,7 +116,7 @@ encryptBtn.addEventListener('click', async () => {
     const headerText = shareHeader.value.trim() || 'Please call SD for details';
 
     if (!selectedFile) {
-        alert('Please select or drag and drop a file.');
+        alert('Please select a file.');
         return;
     }
 
@@ -186,7 +162,8 @@ encryptBtn.addEventListener('click', async () => {
 function createShareTextarea(shareNumber) {
     const textarea = document.createElement('textarea');
     textarea.id = `share${shareNumber}`;
-    textarea.placeholder = `Enter Share ${shareNumber}`;
+    textarea.classList = "styled-input"
+    textarea.placeholder = `Enter share ${shareNumber} words`;
     dynamicTextareas.appendChild(textarea);
 }
 
@@ -212,6 +189,10 @@ removeShareBtn.addEventListener('click', () => {
 
 encryptedFileSelect.addEventListener('click', () => {
     encryptedFileInput.click(); // This opens the file selection dialog
+});
+
+shareFilesSelect.addEventListener('click', () => {
+    shareFilesInput.click(); // This opens the file selection dialog
 });
 
 encryptedFileInput.addEventListener('change', (event) => {

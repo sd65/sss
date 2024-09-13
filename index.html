@@ -9,44 +9,58 @@
 <body>
     <div class="container">
         <h1>Backup and Restore Files</h1>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        
         <div class="tabs">
-            <button id="backup-tab" class="active-tab">Backup</button>
-            <button id="restore-tab">Restore</button>
+            <button id="backup-tab">Backup</button>
+            <button id="restore-tab" class="active-tab">Restore</button>
         </div>
 
         <!-- Backup Section -->
-        <div id="backup-content" class="tab-content active">
+        <div id="backup-content" class="tab-content">
             <h2>Backup</h2>
-            <label for="header">Custom Share Header:</label>
-            <textarea id="share-header" placeholder="Please call SD for details"></textarea> 
-            <label for="shares">Number of Shares:</label>
-            <input type="number" id="shares" value="5" min="2">
-            <label for="threshold">Minimum Required Shares:</label>
-            <input type="number" id="threshold" value="2" min="2">
-            <div class="file-drop" id="file-drop">Drag & Drop File Here or <button id="file-select">Browse</button></div>
+            <label for="header">Custom Share Header</label>
+            <textarea id="share-header" class="styled-input" placeholder="Please call SD for details"></textarea> 
+            
+            <label for="shares">Number of Shares</label>
+            <input type="number" id="shares" value="5" min="2" class="styled-input">
+            
+            <label for="threshold">Minimum Required Shares</label>
+            <input type="number" id="threshold" value="2" min="2" class="styled-input">
+            
+            <button id="file-select" class="styled-btn">Select File</button>
             <input type="file" id="file-input" style="display: none;">
             <div id="file-list"></div>
-            <button id="encrypt-btn">Encrypt and Generate Shares</button>
+
+            <button id="encrypt-btn" class="centered-btn submit-btn">Encrypt and Generate Shares</button>
             <div id="shares-container"></div>
         </div>
-        <div id="notification-container" style="position: fixed; bottom: 20px; right: 20px;"></div>
 
         <!-- Restore Section -->
-        <div id="restore-content" class="tab-content">
+        <div id="restore-content" class="tab-content active">
             <h2>Restore</h2>
+            
+            <button id="encrypted-file-select" class="styled-btn">Select Encrypted File</button>
             <input type="file" id="encrypted-file" style="display: none;">
-            <label for="share-files">Upload Share Files:</label> 
-            <input type="file" multiple id="share-files" style="display: block;"> <!-- Only one file at a time -->
-            <button id="encrypted-file-select">Select Encrypted File</button>
-            <button id="toggle-fallback">Use Manual Share Input</button>
-            <div id="manual-share-input" style="display: none;">
+            
+            <button id="share-files-select" class="styled-btn">Select Share Files</button>
+            <input type="file" id="share-files" multiple style="display: none;">
+            
+            <label for="manual-share-input" class="checkbox-label">
+                <input type="checkbox" id="toggle-fallback"> Use Manual Share Input
+            </label>
+            
+            <div id="manual-share-input" class="hidden">
+                <button id="add-share" class="small-btn">Add Share</button>
+                <button id="remove-share" class="small-btn">Remove Share</button>
                 <div id="dynamic-textareas"></div>
-                <button id="add-share">Add Share</button>
-                <button id="remove-share">Remove Share</button>
             </div>
-            <button id="decrypt-btn">Decrypt and Restore File</button>
+            
+            <button id="decrypt-btn" class="centered-btn submit-btn">Decrypt and Restore File</button>
             <a id="download-link" style="display: none;">Download Decrypted File</a>
         </div>
+
+        <div id="notification-container" style="position: fixed; bottom: 20px; right: 20px;"></div>
     </div>
 
     <script src="secrets.min.js"></script>
