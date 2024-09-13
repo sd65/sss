@@ -14,30 +14,43 @@
             <button id="restore-tab">Restore</button>
         </div>
 
-        <div id="backup-content" class="tab-content">
+        <!-- Backup Section -->
+        <div id="backup-content" class="tab-content active">
             <h2>Backup</h2>
+            <label for="header">Custom Share Header:</label>
+            <textarea id="share-header" placeholder="Please call SD for details"></textarea> 
             <label for="shares">Number of Shares:</label>
             <input type="number" id="shares" value="5" min="2">
             <label for="threshold">Minimum Required Shares:</label>
             <input type="number" id="threshold" value="2" min="2">
-            <div class="file-drop" id="file-drop">Drag & Drop Files Here or <button id="file-select">Browse</button></div>
-            <input type="file" id="file-input" multiple style="display: none;">
+            <div class="file-drop" id="file-drop">Drag & Drop File Here or <button id="file-select">Browse</button></div>
+            <input type="file" id="file-input" style="display: none;">
+            <div id="file-list"></div>
             <button id="encrypt-btn">Encrypt and Generate Shares</button>
             <div id="shares-container"></div>
         </div>
+        <div id="notification-container" style="position: fixed; bottom: 20px; right: 20px;"></div>
 
-        <div id="restore-content" class="tab-content" style="display: none;">
+        <!-- Restore Section -->
+        <div id="restore-content" class="tab-content">
             <h2>Restore</h2>
             <input type="file" id="encrypted-file" style="display: none;">
+            <label for="share-files">Upload Share Files:</label> 
+            <input type="file" multiple id="share-files" style="display: block;"> <!-- Only one file at a time -->
             <button id="encrypted-file-select">Select Encrypted File</button>
-            <textarea id="share1" placeholder="Enter Share 1"></textarea>
-            <textarea id="share2" placeholder="Enter Share 2"></textarea>
+            <button id="toggle-fallback">Use Manual Share Input</button>
+            <div id="manual-share-input" style="display: none;">
+                <div id="dynamic-textareas"></div>
+                <button id="add-share">Add Share</button>
+                <button id="remove-share">Remove Share</button>
+            </div>
             <button id="decrypt-btn">Decrypt and Restore File</button>
             <a id="download-link" style="display: none;">Download Decrypted File</a>
         </div>
     </div>
 
     <script src="secrets.min.js"></script>
+    <script src="wordlist.js"></script>
     <script src="scripts.js"></script>
 </body>
 </html>
