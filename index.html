@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup and Restore</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Backup and Restore Files</h1>
+        <div class="tabs">
+            <button id="backup-tab" class="active-tab">Backup</button>
+            <button id="restore-tab">Restore</button>
+        </div>
+
+        <div id="backup-content" class="tab-content">
+            <h2>Backup</h2>
+            <label for="shares">Number of Shares:</label>
+            <input type="number" id="shares" value="5" min="2">
+            <label for="threshold">Minimum Required Shares:</label>
+            <input type="number" id="threshold" value="2" min="2">
+            <div class="file-drop" id="file-drop">Drag & Drop Files Here or <button id="file-select">Browse</button></div>
+            <input type="file" id="file-input" multiple style="display: none;">
+            <button id="encrypt-btn">Encrypt and Generate Shares</button>
+            <div id="shares-container"></div>
+        </div>
+
+        <div id="restore-content" class="tab-content" style="display: none;">
+            <h2>Restore</h2>
+            <input type="file" id="encrypted-file" style="display: none;">
+            <button id="encrypted-file-select">Select Encrypted File</button>
+            <textarea id="share1" placeholder="Enter Share 1"></textarea>
+            <textarea id="share2" placeholder="Enter Share 2"></textarea>
+            <button id="decrypt-btn">Decrypt and Restore File</button>
+            <a id="download-link" style="display: none;">Download Decrypted File</a>
+        </div>
+    </div>
+
+    <script src="secrets.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+</html>
