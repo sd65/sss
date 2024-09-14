@@ -74,6 +74,7 @@ restoreTab.addEventListener('click', () => toggleTab(false));
 
 toggleFallback.addEventListener('change', (event) => {
     manualShareInput.classList.toggle('hidden', !event.target.checked);
+    useManualInput=!useManualInput
 });
 
 // Display notifications
@@ -90,7 +91,7 @@ function showNotification(message) {
         boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)'
     });
     document.getElementById('notification-container').appendChild(notification);
-    setTimeout(() => notification.remove(), 3000);
+    setTimeout(() => notification.remove(), 15000);
 }
 
 // --- FILE HANDLING ---
@@ -134,11 +135,11 @@ encryptBtn.addEventListener('click', async () => {
 
     const a = document.createElement('a');
     a.href = url;
-    a.download = `file.encrypted`;
+    a.download = `secret.zip.sss`;
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    showNotification(`file.encrypted has been downloaded`);
+    showNotification(`secret.zip.sss has been downloaded`);
 
     shares.forEach((share, index) => {
         const wordList2 = hexToWordList(share);
@@ -148,11 +149,11 @@ encryptBtn.addEventListener('click', async () => {
 
         const shareLink = document.createElement('a');
         shareLink.href = txtUrl;
-        shareLink.download = `share${index + 1}.txt`;
+        shareLink.download = `sss-part-${index + 1}.txt`;
         shareLink.style.display = 'none';
         document.body.appendChild(shareLink);
         shareLink.click();
-        showNotification(`share${index + 1}.txt has been downloaded`);
+        showNotification(`sss-part-${index + 1}.txt has been downloaded`);
     });
 });
 
@@ -163,7 +164,7 @@ function createShareTextarea(shareNumber) {
     const textarea = document.createElement('textarea');
     textarea.id = `share${shareNumber}`;
     textarea.classList = "styled-input"
-    textarea.placeholder = `Enter share ${shareNumber} words`;
+    textarea.placeholder = `Rentrer les mots de la part ${shareNumber}`;
     dynamicTextareas.appendChild(textarea);
 }
 
@@ -250,11 +251,11 @@ decryptBtn.addEventListener('click', async () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `file.decrypted`;
+        a.download = `secret.zip`;
         a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
-        showNotification(`file.decrypted has been downloaded`);
+        showNotification(`secret.zip has been downloaded`);
     } catch (error) {
         alert('Decryption failed. Please ensure you have the correct shares.');
         console.error('Decryption error:', error);

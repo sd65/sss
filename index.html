@@ -3,60 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Backup and Restore</title>
+    <title>Shamir Secret Sharing</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
-        <h1>Backup and Restore Files</h1>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <h1>Shamir Secret Sharing</h1>
+
+        <p>Cette page permet de restaurer un fichier chiffré à l'aide d'une technique appelée <strong>Shamir Secret Sharing</strong>. Ce mécanisme de partage de secrets permet de diviser un fichier chiffré en plusieurs morceaux, appelés parts, afin d'assurer sa sécurité tout en garantissant qu'il puisse être récupéré en combinant un nombre minimum de ces parts.</p>
+
+        <p>Le Shamir Secret Sharing repose sur l'idée que le fichier chiffré est scindé en plusieurs parts indépendantes. Chacune de ces parts est distribuée ou stockée de manière distincte. Pour reconstituer le fichier original, il est nécessaire de réunir un certain nombre de parts, sans quoi il reste impossible de le restaurer. Ainsi, même si certaines parts sont perdues ou inaccessibles, il est toujours possible de récupérer le fichier s'il existe suffisamment de parts disponibles.</p>
+
+        <p>Procédure de déchiffrement sur cette page:</p>
+
+        <ol>
+            <li>
+                <strong>Sélection du fichier chiffré :</strong> Utiliser le bouton <em>"Choisir le fichier chiffré"</em> pour choisir le fichier chiffré à restaurer.
+            </li>
+            <li>
+                <strong>Sélection des parts (shares) :</strong> Cliquer sur <em>"Choisir les fichiers de parts"</em> pour charger les fichiers contenant les parts du fichier chiffré. Ces parts sont générées lors du processus de sauvegarde du fichier à l'aide de la méthode Shamir Secret Sharing.
+            </li>
+            <li>
+                <strong>Saisie manuelle des parts (optionnel) :</strong> Si les parts ne sont pas disponibles sous forme de fichiers, il est possible de les saisir manuellement. Cocher l'option <em>"Rentrer le contenu des parts manuellement"</em> pour activer cette fonctionnalité. Des zones de texte dynamiques apparaîtront pour entrer les parts de manière manuelle.
+            </li>
+            <li>
+                <strong>Déchiffrement :</strong> Après avoir sélectionné ou entré suffisamment de parts, appuyer sur le bouton <em>"Déchiffrer et télécharger le fichier original"</em>. Le fichier sera alors déchiffré et téléchargé automatiquement.
+            </li>
+        </ol>
+
+        <p>Cette méthode assure un haut niveau de sécurité, car le fichier chiffré (en AES GCM 256) ne peut être restauré qu'en réunissant le nombre requis de parts, tout en restant inutilisable tant que ce seuil n'est pas atteint.</p>
         
         <div class="tabs">
-            <button id="backup-tab">Backup</button>
-            <button id="restore-tab" class="active-tab">Restore</button>
+            <button id="backup-tab">Sauvegarder</button>
+            <button id="restore-tab" class="active-tab">Restaurer</button>
         </div>
 
         <!-- Backup Section -->
         <div id="backup-content" class="tab-content">
-            <h2>Backup</h2>
-            <label for="header">Custom Share Header</label>
-            <textarea id="share-header" class="styled-input" placeholder="Please call SD for details"></textarea> 
+            <label for="header">Message optionel dans les parts</label>
+            <textarea id="share-header" class="styled-input" rows="5">Part de secret de Shamir, ne pas supprimer !&#10;Les détenteurs des autres parts sont (nom, téléphone, email) :</textarea> 
             
-            <label for="shares">Number of Shares</label>
-            <input type="number" id="shares" value="5" min="2" class="styled-input">
+            <label for="shares">Nombre de parts</label>
+            <input autocomplete="off" type="number" id="shares" value="5" min="2" class="styled-input">
             
-            <label for="threshold">Minimum Required Shares</label>
-            <input type="number" id="threshold" value="2" min="2" class="styled-input">
+            <label for="threshold">Nombre minimum de parts requises</label>
+            <input autocomplete="off" type="number" id="threshold" value="4" min="2" class="styled-input">
             
-            <button id="file-select" class="styled-btn">Select File</button>
-            <input type="file" id="file-input" style="display: none;">
+            <button id="file-select" class="styled-btn">Sélectionner un fichier .zip à chiffrer</button>
+            <input autocomplete="off" type="file" accept=".zip" id="file-input" style="display: none;">
             <div id="file-list"></div>
 
-            <button id="encrypt-btn" class="centered-btn submit-btn">Encrypt and Generate Shares</button>
+            <button id="encrypt-btn" class="centered-btn submit-btn">Chiffrer et télécharger le fichier chiffré et les parts</button>
             <div id="shares-container"></div>
         </div>
 
         <!-- Restore Section -->
         <div id="restore-content" class="tab-content active">
-            <h2>Restore</h2>
             
-            <button id="encrypted-file-select" class="styled-btn">Select Encrypted File</button>
-            <input type="file" id="encrypted-file" style="display: none;">
+            <button id="encrypted-file-select" class="styled-btn">Choisir le fichier chiffré</button>
+            <input autocomplete="off" type="file" accept=".sss" id="encrypted-file" style="display: none;">
             
-            <button id="share-files-select" class="styled-btn">Select Share Files</button>
-            <input type="file" id="share-files" multiple style="display: none;">
+            <button id="share-files-select" class="styled-btn">Choisir les fichiers de parts</button>
+            <input autocomplete="off" type="file" id="share-files" multiple style="display: none;">
             
             <label for="manual-share-input" class="checkbox-label">
-                <input type="checkbox" id="toggle-fallback"> Use Manual Share Input
+                <input autocomplete="off" type="checkbox" id="toggle-fallback"> Rentrer le contenu des parts manuellement
             </label>
             
             <div id="manual-share-input" class="hidden">
-                <button id="add-share" class="small-btn">Add Share</button>
-                <button id="remove-share" class="small-btn">Remove Share</button>
+                <button id="add-share" class="small-btn">Ajouter une part</button>
+                <button id="remove-share" class="small-btn">Supprimer une part</button>
                 <div id="dynamic-textareas"></div>
             </div>
             
-            <button id="decrypt-btn" class="centered-btn submit-btn">Decrypt and Restore File</button>
+            <button id="decrypt-btn" class="centered-btn submit-btn">Déchiffrer et télécharger le fichier original</button>
             <a id="download-link" style="display: none;">Download Decrypted File</a>
         </div>
 
