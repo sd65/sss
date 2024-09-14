@@ -21,7 +21,7 @@
                 <strong>Sélection du fichier chiffré :</strong> Utiliser le bouton <em>"Choisir le fichier chiffré"</em> pour choisir le fichier chiffré à restaurer.
             </li>
             <li>
-                <strong>Sélection des parts (shares) :</strong> Cliquer sur <em>"Choisir les fichiers de parts"</em> pour charger les fichiers contenant les parts du fichier chiffré. Ces parts sont générées lors du processus de sauvegarde du fichier à l'aide de la méthode Shamir Secret Sharing.
+                <strong>Sélection des parts :</strong> Cliquer sur <em>"Choisir les fichiers de parts"</em> pour charger les fichiers contenant les parts du fichier chiffré. Ces parts sont générées lors du processus de sauvegarde du fichier à l'aide de la méthode Shamir Secret Sharing.
             </li>
             <li>
                 <strong>Saisie manuelle des parts (optionnel) :</strong> Si les parts ne sont pas disponibles sous forme de fichiers, il est possible de les saisir manuellement. Cocher l'option <em>"Rentrer le contenu des parts manuellement"</em> pour activer cette fonctionnalité. Des zones de texte dynamiques apparaîtront pour entrer les parts de manière manuelle.
@@ -31,7 +31,7 @@
             </li>
         </ol>
 
-        <p>Cette méthode assure un haut niveau de sécurité, car le fichier chiffré (en AES GCM 256) ne peut être restauré qu'en réunissant le nombre requis de parts, tout en restant inutilisable tant que ce seuil n'est pas atteint.</p>
+        <p>Cette méthode assure un haut niveau de sécurité, car le fichier chiffré (en AES-GCM 256 bits) ne peut être restauré qu'en réunissant le nombre requis de parts, tout en restant inutilisable tant que ce seuil n'est pas atteint.</p>
         
         <div class="tabs">
             <button id="backup-tab">Sauvegarder</button>
@@ -51,7 +51,6 @@
             
             <button id="file-select" class="styled-btn">Sélectionner un fichier .zip à chiffrer</button>
             <input autocomplete="off" type="file" accept=".zip" id="file-input" style="display: none;">
-            <div id="file-list"></div>
 
             <button id="encrypt-btn" class="centered-btn submit-btn">Chiffrer et télécharger le fichier chiffré et les parts</button>
             <div id="shares-container"></div>
@@ -64,7 +63,7 @@
             <input autocomplete="off" type="file" accept=".sss" id="encrypted-file" style="display: none;">
             
             <button id="share-files-select" class="styled-btn">Choisir les fichiers de parts</button>
-            <input autocomplete="off" type="file" id="share-files" multiple style="display: none;">
+            <input autocomplete="off" type="file" accept=".txt" id="share-files" multiple style="display: none;">
             
             <label for="manual-share-input" class="checkbox-label">
                 <input autocomplete="off" type="checkbox" id="toggle-fallback"> Rentrer le contenu des parts manuellement

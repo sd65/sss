@@ -46,7 +46,6 @@ const shareFilesInput = document.getElementById('share-files');
 const toggleFallback = document.getElementById('toggle-fallback');
 const manualShareInput = document.getElementById('manual-share-input');
 const encryptBtn = document.getElementById('encrypt-btn');
-const fileList = document.getElementById('file-list');
 const dynamicTextareas = document.getElementById('dynamic-textareas');
 const addShareBtn = document.getElementById('add-share');
 const removeShareBtn = document.getElementById('remove-share');
@@ -74,6 +73,7 @@ restoreTab.addEventListener('click', () => toggleTab(false));
 
 toggleFallback.addEventListener('change', (event) => {
     manualShareInput.classList.toggle('hidden', !event.target.checked);
+    shareFilesSelect.classList.toggle('hidden', event.target.checked);
     useManualInput=!useManualInput
 });
 
@@ -96,16 +96,12 @@ function showNotification(message) {
 
 // --- FILE HANDLING ---
 
-// Update selected file list
-function updateFileList() {
-    fileList.innerHTML = selectedFile ? `<li>${selectedFile.name}</li>` : 'No files selected.';
-}
 
 document.getElementById('file-select').addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', (event) => {
     selectedFile = event.target.files[0];
-    updateFileList();
+    document.getElementById('file-select').innerText += " ☑️"
 });
 
 // --- FILE ENCRYPTION ---
@@ -198,7 +194,13 @@ shareFilesSelect.addEventListener('click', () => {
 
 encryptedFileInput.addEventListener('change', (event) => {
     selectedEncryptedFile = event.target.files[0];
+    document.getElementById('encrypted-file-select').innerText += " ☑️"
 });
+
+shareFilesInput.addEventListener('change', (event) => {
+    document.getElementById('share-files-select').innerText += " ☑️"
+});
+
 
 // Decrypt the selected encrypted file
 decryptBtn.addEventListener('click', async () => {
