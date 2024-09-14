@@ -120,6 +120,7 @@ encryptBtn.addEventListener('click', async () => {
     const key = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
     const rawKey = await subtle.exportKey('raw', key);
     const hexKey = arrayBufferToHex(rawKey);
+    console.log(`Hex key is ${hexKey}`)
 
     const shares = secrets.share(hexKey, numShares, threshold);
     const arrayBuffer = await selectedFile.arrayBuffer();
@@ -240,6 +241,7 @@ decryptBtn.addEventListener('click', async () => {
     }
 
     const reconstructedKeyHex = secrets.combine(shares);
+    console.log(`Hex key is ${reconstructedKeyHex}`)
     const keyArrayBuffer = hexToArrayBuffer(reconstructedKeyHex);
     const key = await subtle.importKey('raw', keyArrayBuffer, { name: 'AES-GCM' }, true, ['decrypt']);
 
