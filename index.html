@@ -41,7 +41,7 @@
         <!-- Backup Section -->
         <div id="backup-content" class="tab-content">
             <label for="header">Message optionel dans les parts</label>
-            <textarea id="share-header" class="styled-input" rows="5">Part de secret de Shamir, ne pas supprimer !&#10;Les détenteurs des autres parts sont (nom, téléphone, email) :</textarea> 
+            <textarea id="share-header" class="styled-input" rows="10">Part de secret de Shamir - Ne pas supprimer !&#10;&#10;Cette part fait partie d'un ensemble utilisé pour restaurer un fichier chiffré via la technique de partage de secret de Shamir. Afin de récupérer le fichier original, il est nécessaire de combiner un certain nombre de parts. Si cette part est perdue, il est toujours possible de restaurer le fichier à condition de disposer d'un nombre suffisant d'autres parts. Veuillez la conserver en sécurité.&#10;&#10;Les détenteurs des autres parts sont (nom, téléphone, email) :</textarea> 
             
             <label for="shares">Nombre de parts</label>
             <input autocomplete="off" type="number" id="shares" value="5" min="2" class="styled-input">
