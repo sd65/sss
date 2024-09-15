@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shamir Secret Sharing</title>
+    <style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 60%;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: white;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+p, ol {
+    color: #666;
+}
+
+.tabs {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+button, label {
+    font-size: 16px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #28a745; /* Beautiful green for buttons */
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button.active-tab {
+     box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.styled-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background-color: #28a745;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.styled-btn:hover {
+    background-color: #218838;
+}
+
+.styled-input {
+    width: 100%;
+    font-size: 18px;
+    padding: 10px 0 10px 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.centered-btn {
+    display: block;
+    width: 100%;
+    margin: 20px auto;
+    text-align: center;
+    border-radius: 5px;
+    padding: 20px;
+    cursor: pointer;
+}
+
+.blue-btn {
+    background-color: #007BFF;
+    color: white;
+}
+
+.blue-btn:hover {
+    background-color: #0056b3;
+}
+
+.submit-btn {
+    border: 1px solid #28a745;
+    color: #28a745;
+    background-color: white;
+}
+
+.small-btn {
+    padding: 5px 10px;
+    margin-bottom: 10px;
+}
+
+.checkbox-label {
+    display: block;
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Shamir Secret Sharing</h1>
+
+        <p>Cette page permet de restaurer un fichier chiffré à l'aide d'une technique appelée <strong>Shamir Secret Sharing</strong>. Ce mécanisme de partage de secrets permet de diviser un fichier chiffré en plusieurs morceaux, appelés parts, afin d'assurer sa sécurité tout en garantissant qu'il puisse être récupéré en combinant un nombre minimum de ces parts.</p>
+
+        <p>Le Shamir Secret Sharing repose sur l'idée que le fichier chiffré est scindé en plusieurs parts indépendantes. Chacune de ces parts est distribuée ou stockée de manière distincte. Pour reconstituer le fichier original, il est nécessaire de réunir un certain nombre de parts, sans quoi il reste impossible de le restaurer. Ainsi, même si certaines parts sont perdues ou inaccessibles, il est toujours possible de récupérer le fichier s'il existe suffisamment de parts disponibles.</p>
+
+        <p>Procédure de déchiffrement sur cette page:</p>
+
+        <ol>
+            <li>
+                <strong>Sélection du fichier chiffré :</strong> Utiliser le bouton <em>"Choisir le fichier chiffré"</em> pour choisir le fichier chiffré à restaurer.
+            </li>
+            <li>
+                <strong>Sélection des parts :</strong> Cliquer sur <em>"Choisir les fichiers de parts"</em> pour charger les fichiers contenant les parts du fichier chiffré. Ces parts sont générées lors du processus de sauvegarde du fichier à l'aide de la méthode Shamir Secret Sharing.
+            </li>
+            <li>
+                <strong>Saisie manuelle des parts (optionnel) :</strong> Si les parts ne sont pas disponibles sous forme de fichiers, il est possible de les saisir manuellement. Cocher l'option <em>"Rentrer le contenu des parts manuellement"</em> pour activer cette fonctionnalité. Des zones de texte dynamiques apparaîtront pour entrer les parts de manière manuelle.
+            </li>
+            <li>
+                <strong>Déchiffrement :</strong> Après avoir sélectionné ou entré suffisamment de parts, appuyer sur le bouton <em>"Déchiffrer et télécharger le fichier original"</em>. Le fichier sera alors déchiffré et téléchargé automatiquement.
+            </li>
+        </ol>
+
+        <p>Cette méthode assure un haut niveau de sécurité, car le fichier chiffré (en AES-GCM 256 bits) ne peut être restauré qu'en réunissant le nombre requis de parts, tout en restant inutilisable tant que ce seuil n'est pas atteint.</p>
+        
+        <div class="tabs">
+            <button id="backup-tab">Sauvegarder</button>
+            <button id="restore-tab" class="active-tab">Restaurer</button>
+        </div>
+
+        <!-- Backup Section -->
+        <div id="backup-content" class="tab-content">
+            <label for="header">Message optionel dans les parts</label>
+            <textarea id="share-header" class="styled-input" rows="10">Part de secret de Shamir - Ne pas supprimer !&#10;&#10;Cette part fait partie d'un ensemble utilisé pour restaurer un fichier chiffré via la technique de partage de secret de Shamir. Afin de récupérer le fichier original, il est nécessaire de combiner un certain nombre de parts. Si cette part est perdue, il est toujours possible de restaurer le fichier à condition de disposer d'un nombre suffisant d'autres parts. Veuillez la conserver en sécurité.&#10;&#10;Les détenteurs des autres parts sont (nom, téléphone, email) :</textarea> 
+            
+            <label for="shares">Nombre de parts</label>
+            <input autocomplete="off" type="number" id="shares" value="5" min="2" class="styled-input">
+            
+            <label for="threshold">Nombre minimum de parts requises</label>
+            <input autocomplete="off" type="number" id="threshold" value="4" min="2" class="styled-input">
+            
+            <button id="file-select" class="styled-btn">Sélectionner un fichier .zip à chiffrer</button>
+            <input autocomplete="off" type="file" accept=".zip" id="file-input" style="display: none;">
+
+            <button id="encrypt-btn" class="centered-btn submit-btn">Chiffrer et télécharger le fichier chiffré et les parts</button>
+            <div id="shares-container"></div>
+        </div>
+
+        <!-- Restore Section -->
+        <div id="restore-content" class="tab-content active">
+            
+            <button id="encrypted-file-select" class="styled-btn">Choisir le fichier chiffré</button>
+            <input autocomplete="off" type="file" accept=".sss" id="encrypted-file" style="display: none;">
+            
+            <button id="share-files-select" class="styled-btn">Choisir les fichiers de parts</button>
+            <input autocomplete="off" type="file" accept=".txt" id="share-files" multiple style="display: none;">
+            
+            <label for="manual-share-input" class="checkbox-label">
+                <input autocomplete="off" type="checkbox" id="toggle-fallback"> Rentrer le contenu des parts manuellement
+            </label>
+            
+            <div id="manual-share-input" class="hidden">
+                <button id="add-share" class="small-btn">Ajouter une part</button>
+                <button id="remove-share" class="small-btn">Supprimer une part</button>
+                <div id="dynamic-textareas"></div>
+            </div>
+            
+            <button id="decrypt-btn" class="centered-btn submit-btn">Déchiffrer et télécharger le fichier original</button>
+            <a id="download-link" style="display: none;">Download Decrypted File</a>
+        </div>
+
+        <div id="notification-container" style="position: fixed; bottom: 20px; right: 20px;"></div>
+    </div>
+
+    <script>
+/*! secrets.js-grempe 2019-09-07 */
+!function(t,e){"use strict";"function"==typeof define&&define.amd?define([],function(){return t.secrets=e()}):"object"==typeof exports?module.exports=e(require("crypto")):t.secrets=e(t.crypto)}(this,function(n){"use strict";var u,b,i,a,s;function h(){u={bits:8,radix:16,minBits:3,maxBits:20,bytesPerChar:2,maxBytesPerChar:6,primitivePolynomials:[null,null,1,3,3,5,3,3,29,17,9,5,83,27,43,3,45,9,39,39,9,5,3,33,27,9,71,39,9,5,83]},b={},i=new Array(1024).join("0"),a=!0,s=["nodeCryptoRandomBytes","browserCryptoGetRandomValues","testRandom"]}function f(){return!(!b||!b.rng||"function"!=typeof b.rng)}function g(t,e){var r;if(0===e||1===e)return t;if(e&&1024<e)throw new Error("Padding must be multiples of no larger than 1024 bits.");return e=e||b.bits,t&&(r=t.length%e),r?(i+t).slice(-(e-r+t.length)):t}function c(t){var e,r,n="";for(r=t.length-1;0<=r;r--){if(e=parseInt(t[r],16),isNaN(e))throw new Error("Invalid hex character.");n=g(e.toString(2),4)+n}return n}function m(t){var e,r,n="";for(r=(t=g(t,4)).length;4<=r;r-=4){if(e=parseInt(t.slice(r-4,r),2),isNaN(e))throw new Error("Invalid binary character.");n=e.toString(16)+n}return n}function o(){return!(!n||"object"!=typeof n||"function"!=typeof n.getRandomValues&&"object"!=typeof n.getRandomValues||"function"!=typeof Uint32Array&&"object"!=typeof Uint32Array)}function l(){return"object"==typeof n&&"function"==typeof n.randomBytes}function p(t){function a(t,e,r,n){var i,a=0,o="";for(e&&(i=e.length-1);a<i||o.length<t;)o+=g(Math.abs(parseInt(e[a],r)).toString(2),n),a++;return((o=o.substr(-t)).match(/0/g)||[]).length===o.length?null:o}function e(t){var e,r=null;for(16,4,e=Math.ceil(t/8);null===r;)r=a(t,n.randomBytes(e).toString("hex"),16,4);return r}function r(t){var e,r=null;for(10,32,e=Math.ceil(t/32);null===r;)r=a(t,n.getRandomValues(new Uint32Array(e)),10,32);return r}return t&&"testRandom"===t?(b.typeCSPRNG=t,function(t){var e,r,n=null;r=Math.ceil(t/32),e=new Uint32Array(r);for(var i=0;i<e.length;i++)e[i]=123456789;for(;null===n;)n=a(t,e,10,32);return n}):t&&"nodeCryptoRandomBytes"===t?(b.typeCSPRNG=t,e):t&&"browserCryptoGetRandomValues"===t?(b.typeCSPRNG=t,r):l()?(b.typeCSPRNG="nodeCryptoRandomBytes",e):o()?(b.typeCSPRNG="browserCryptoGetRandomValues",r):void 0}function d(t,e){var r,n=[];for(e&&(t=g(t,e)),r=t.length;r>b.bits;r-=b.bits)n.push(parseInt(t.slice(r-b.bits,r),2));return n.push(parseInt(t.slice(0,r),2)),n}function w(t,e){var r,n=b.logs[t],i=0;for(r=e.length-1;0<=r;r--)i=0!==i?b.exps[(n+b.logs[i])%b.maxShares]^e[r]:e[r];return i}function y(t,e,r){var n,i,a,o,s=0;for(a=0,n=e.length;a<n;a++)if(r[a]){for(i=b.logs[r[a]],o=0;o<n;o++)if(a!==o){if(t===e[o]){i=-1;break}i=(i+b.logs[t^e[o]]-b.logs[e[a]^e[o]]+b.maxShares)%b.maxShares}s=-1===i?s:s^b.exps[i]}return s}function x(t,e,r){var n,i,a=[],o=[t];for(n=1;n<r;n++)o[n]=parseInt(b.rng(b.bits),2);for(i=e+(n=1);n<i;n++)a[n-1]={x:n,y:w(n,o)};return a}function v(t,e,r){var n,i,a,o;if(e=parseInt(e,b.radix),n=(t=parseInt(t,10)||b.bits).toString(36).toUpperCase(),o=(a=Math.pow(2,t)-1).toString(b.radix).length,i=g(e.toString(b.radix),o),"number"!=typeof e||e%1!=0||e<1||a<e)throw new Error("Share id must be an integer between 1 and "+a+", inclusive.");return n+i+r}var t={init:function(t,e){var r,n,i=[],a=[],o=1;if(h(),t&&("number"!=typeof t||t%1!=0||t<u.minBits||t>u.maxBits))throw new Error("Number of bits must be an integer between "+u.minBits+" and "+u.maxBits+", inclusive.");if(e&&-1===s.indexOf(e))throw new Error("Invalid RNG type argument : '"+e+"'");for(b.radix=u.radix,b.bits=t||u.bits,b.size=Math.pow(2,b.bits),b.maxShares=b.size-1,r=u.primitivePolynomials[b.bits],n=0;n<b.size;n++)i[a[n]=o]=n,(o<<=1)>=b.size&&(o^=r,o&=b.maxShares);if(b.logs=i,b.exps=a,e&&this.setRNG(e),f()||this.setRNG(),!(f()&&b.bits&&b.size&&b.maxShares&&b.logs&&b.exps&&b.logs.length===b.size&&b.exps.length===b.size))throw new Error("Initialization failed.")},combine:function(t,e){var r,n,i,a,o,s,h,u="",f=[],l=[];for(e=e||0,r=0,i=t.length;r<i;r++){if(s=this.extractShareComponents(t[r]),void 0===o)o=s.bits;else if(s.bits!==o)throw new Error("Mismatched shares: Different bit settings.");if(b.bits!==o&&this.init(o),-1===f.indexOf(s.id))for(f.push(s.id),n=0,a=(h=d(c(s.data))).length;n<a;n++)l[n]=l[n]||[],l[n][f.length-1]=h[n]}for(r=0,i=l.length;r<i;r++)u=g(y(e,f,l[r]).toString(2))+u;return m(1<=e?u:u.slice(u.indexOf("1")+1))},getConfig:function(){var t={};return t.radix=b.radix,t.bits=b.bits,t.maxShares=b.maxShares,t.hasCSPRNG=f(),t.typeCSPRNG=b.typeCSPRNG,t},extractShareComponents:function(t){var e,r,n,i,a,o={};if((e=parseInt(t.substr(0,1),36))&&("number"!=typeof e||e%1!=0||e<u.minBits||e>u.maxBits))throw new Error("Invalid share : Number of bits must be an integer between "+u.minBits+" and "+u.maxBits+", inclusive.");if(i=Math.pow(2,e)-1,n=(Math.pow(2,e)-1).toString(b.radix).length,(a=new RegExp("^([a-kA-K3-9]{1})([a-fA-F0-9]{"+n+"})([a-fA-F0-9]+)$").exec(t))&&(r=parseInt(a[2],b.radix)),"number"!=typeof r||r%1!=0||r<1||i<r)throw new Error("Invalid share : Share id must be an integer between 1 and "+b.maxShares+", inclusive.");if(a&&a[3])return o.bits=e,o.id=r,o.data=a[3],o;throw new Error("The share data provided is invalid : "+t)},setRNG:function(t){var e="Random number generator is invalid ",r=" Supply an CSPRNG of the form function(bits){} that returns a string containing 'bits' number of random 1's and 0's.";if(t&&"string"==typeof t&&-1===s.indexOf(t))throw new Error("Invalid RNG type argument : '"+t+"'");if((t=t||p())&&"string"==typeof t&&(t=p(t)),a){if(t&&"function"!=typeof t)throw new Error(e+"(Not a function)."+r);if(t&&"string"!=typeof t(b.bits))throw new Error(e+"(Output is not a string)."+r);if(t&&!parseInt(t(b.bits),2))throw new Error(e+"(Binary string output not parseable to an Integer)."+r);if(t&&t(b.bits).length>b.bits)throw new Error(e+"(Output length is greater than config.bits)."+r);if(t&&t(b.bits).length<b.bits)throw new Error(e+"(Output length is less than config.bits)."+r)}return b.rng=t,!0},str2hex:function(t,e){var r,n,i,a,o,s,h="";if("string"!=typeof t)throw new Error("Input must be a character string.");if("number"!=typeof(e=e||u.bytesPerChar)||e<1||e>u.maxBytesPerChar||e%1!=0)throw new Error("Bytes per character must be an integer between 1 and "+u.maxBytesPerChar+", inclusive.");for(r=2*e,n=Math.pow(16,r)-1,o=0,s=t.length;o<s;o++){if(a=t[o].charCodeAt(),isNaN(a))throw new Error("Invalid character: "+t[o]);if(n<a)throw i=Math.ceil(Math.log(a+1)/Math.log(256)),new Error("Invalid character code ("+a+"). Maximum allowable is 256^bytes-1 ("+n+"). To convert this character, use at least "+i+" bytes.");h=g(a.toString(16),r)+h}return h},hex2str:function(t,e){var r,n,i,a="";if("string"!=typeof t)throw new Error("Input must be a hexadecimal string.");if("number"!=typeof(e=e||u.bytesPerChar)||e%1!=0||e<1||e>u.maxBytesPerChar)throw new Error("Bytes per character must be an integer between 1 and "+u.maxBytesPerChar+", inclusive.");for(n=0,i=(t=g(t,r=2*e)).length;n<i;n+=r)a=String.fromCharCode(parseInt(t.slice(n,n+r),16))+a;return a},random:function(t){if("number"!=typeof t||t%1!=0||t<2||65536<t)throw new Error("Number of bits must be an Integer between 1 and 65536.");return m(b.rng(t))},share:function(t,e,r,n){var i,a,o,s,h,u=new Array(e),f=new Array(e);if(n=n||128,"string"!=typeof t)throw new Error("Secret must be a string.");if("number"!=typeof e||e%1!=0||e<2)throw new Error("Number of shares must be an integer between 2 and 2^bits-1 ("+b.maxShares+"), inclusive.");if(e>b.maxShares)throw i=Math.ceil(Math.log(e+1)/Math.LN2),new Error("Number of shares must be an integer between 2 and 2^bits-1 ("+b.maxShares+"), inclusive. To create "+e+" shares, use at least "+i+" bits.");if("number"!=typeof r||r%1!=0||r<2)throw new Error("Threshold number of shares must be an integer between 2 and 2^bits-1 ("+b.maxShares+"), inclusive.");if(r>b.maxShares)throw i=Math.ceil(Math.log(r+1)/Math.LN2),new Error("Threshold number of shares must be an integer between 2 and 2^bits-1 ("+b.maxShares+"), inclusive.  To use a threshold of "+r+", use at least "+i+" bits.");if(e<r)throw new Error("Threshold number of shares was "+r+" but must be less than or equal to the "+e+" shares specified as the total to generate.");if("number"!=typeof n||n%1!=0||n<0||1024<n)throw new Error("Zero-pad length must be an integer between 0 and 1024 inclusive.");for(o=0,h=(t=d(t="1"+c(t),n)).length;o<h;o++)for(a=x(t[o],e,r),s=0;s<e;s++)u[s]=u[s]||a[s].x.toString(b.radix),f[s]=g(a[s].y.toString(2))+(f[s]||"");for(o=0;o<e;o++)u[o]=v(b.bits,u[o],m(f[o]));return u},newShare:function(t,e){var r;if(t&&"string"==typeof t&&(t=parseInt(t,b.radix)),r=t.toString(b.radix),t&&r&&e&&e[0])return v(this.extractShareComponents(e[0]).bits,r,this.combine(e,t));throw new Error("Invalid 'id' or 'shares' Array argument to newShare().")},_reset:h,_padLeft:g,_hex2bin:c,_bin2hex:m,_hasCryptoGetRandomValues:o,_hasCryptoRandomBytes:l,_getRNG:p,_isSetRNG:f,_splitNumStringToIntArray:d,_horner:w,_lagrange:y,_getShares:x,_constructPublicShareString:v};return t.init(),t});
+    </script>
+    <script>
+const wordList = [
+  "acid",
+  "acteur",
+  "adresse",
+  "air",
+  "age",
+  "album",
+  "alien",
+  "ami",
+  "animal",
+  "arc",
+  "argent",
+  "art",
+  "article",
+  "avocat",
+  "bar",
+  "base",
+  "biere",
+  "bloc",
+  "bois",
+  "bond",
+  "bouton",
+  "bus",
+  "cadre",
+  "cafe",
+  "camp",
+  "cap",
+  "car",
+  "carte",
+  "case",
+  "cause",
+  "chance",
+  "chef",
+  "chiffre",
+  "choix",
+  "client",
+  "code",
+  "coiffeur",
+  "coin",
+  "controle",
+  "cool",
+  "copie",
+  "corps",
+  "cours",
+  "court",
+  "credit",
+  "crise",
+  "danse",
+  "date",
+  "delire",
+  "desert",
+  "doctor",
+  "dos",
+  "double",
+  "eau",
+  "echange",
+  "effort",
+  "element",
+  "entree",
+  "erreur",
+  "espace",
+  "esprit",
+  "etat",
+  "exemple",
+  "expert",
+  "faux",
+  "fer",
+  "fete",
+  "feu",
+  "fil",
+  "film",
+  "fin",
+  "final",
+  "flamme",
+  "fleche",
+  "fois",
+  "forme",
+  "fort",
+  "froid",
+  "futur",
+  "gain",
+  "garde",
+  "glace",
+  "globe",
+  "golf",
+  "grand",
+  "gris",
+  "groupe",
+  "guerre",
+  "guide",
+  "haut",
+  "idee",
+  "image",
+  "instant",
+  "interet",
+  "jazz",
+  "jeu",
+  "jour",
+  "jungle",
+  "jupe",
+  "jury",
+  "justice",
+  "kilo",
+  "lac",
+  "laser",
+  "lettre",
+  "lieu",
+  "limite",
+  "liste",
+  "local",
+  "loin",
+  "lot",
+  "lumiere",
+  "luxe",
+  "machine",
+  "maison",
+  "maitre",
+  "marque",
+  "mer",
+  "minute",
+  "mode",
+  "modele",
+  "moins",
+  "monde",
+  "monnaie",
+  "moral",
+  "mot",
+  "motif",
+  "musee",
+  "nation",
+  "nerf",
+  "net",
+  "niveau",
+  "noir",
+  "note",
+  "objet",
+  "office",
+  "or",
+  "ordre",
+  "pain",
+  "parole",
+  "part",
+  "pas",
+  "pause",
+  "peche",
+  "phrase",
+  "pic",
+  "pied",
+  "pierre",
+  "place",
+  "plan",
+  "pli",
+  "plus",
+  "poids",
+  "point",
+  "porc",
+  "port",
+  "poste",
+  "pot",
+  "prix",
+  "profit",
+  "pur",
+  "quota",
+  "radio",
+  "rapport",
+  "rat",
+  "record",
+  "regime",
+  "regle",
+  "reseau",
+  "reve",
+  "riz",
+  "roi",
+  "role",
+  "route",
+  "sac",
+  "salon",
+  "saut",
+  "scene",
+  "score",
+  "secret",
+  "sel",
+  "sens",
+  "service",
+  "siecle",
+  "signal",
+  "site",
+  "societe",
+  "soir",
+  "sol",
+  "soleil",
+  "son",
+  "sort",
+  "sot",
+  "sport",
+  "stage",
+  "star",
+  "statue",
+  "stress",
+  "sud",
+  "sujet",
+  "systeme",
+  "table",
+  "tapis",
+  "taxi",
+  "tel",
+  "temps",
+  "theme",
+  "ticket",
+  "tissu",
+  "titre",
+  "ton",
+  "tonne",
+  "tour",
+  "train",
+  "trou",
+  "type",
+  "un",
+  "union",
+  "unite",
+  "univers",
+  "utile",
+  "vague",
+  "valeur",
+  "vedette",
+  "vent",
+  "verre",
+  "version",
+  "village",
+  "visage",
+  "vote",
+  "vrai",
+  "vue",
+  "zone",
+  "avenir",
+  "balcon",
+  "branche",
+  "chaise",
+  "cloche",
+  "dent",
+  "elephant",
+  "fourmi",
+  "gateau",
+  "histoire",
+  "journal",
+  "lampe",
+  "maman",
+  "noeud",
+  "oiseau",
+  "parfum",
+  "question",
+  "requin",
+  "serpent",
+  "tigre",
+  "velo",
+  "yacht",
+  "zebre" 
+];
+    </script>
+    <script>
+// --- CRYPTOGRAPHIC UTILITIES ---
+
+const { subtle } = window.crypto;
+const secrets = window.secrets; // Assuming secrets.js is imported
+
+// Utility functions for converting between hex and words
+const byteToWord = (byte) => wordList[byte];
+const wordToByte = (word) => wordList.indexOf(word);
+
+const ensureEvenHexLength = (hexStr) => hexStr.length % 2 === 0 ? hexStr : `0${hexStr}`;
+
+// Converts hex string to word list format
+const hexToWordList = (hexStr) => {
+    const byteArray = new Uint8Array(hexToArrayBuffer(ensureEvenHexLength(hexStr)));
+    return Array.from(byteArray).map(byteToWord);
+};
+
+// Converts word list to hex string
+const wordListToHex = (words) => {
+    let byteArray = Uint8Array.from(words.map(wordToByte));
+    let hex = arrayBufferToHex(byteArray.buffer);
+    return hex.startsWith('0') ? hex.slice(1) : hex;
+};
+
+// Converts hex string to ArrayBuffer
+const hexToArrayBuffer = (hexStr) => {
+    if (hexStr.length % 2 !== 0) hexStr = '0' + hexStr;
+    return new Uint8Array(hexStr.match(/.{1,2}/g).map(byte => parseInt(byte, 16))).buffer;
+};
+
+// Converts ArrayBuffer to hex string
+const arrayBufferToHex = (arrayBuffer) => {
+    return Array.from(new Uint8Array(arrayBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+};
+
+// --- DOM ELEMENTS REFERENCES ---
+
+const backupTab = document.getElementById('backup-tab');
+const restoreTab = document.getElementById('restore-tab');
+const backupContent = document.getElementById('backup-content');
+const restoreContent = document.getElementById('restore-content');
+const fileInput = document.getElementById('file-input');
+const shareHeader = document.getElementById('share-header');
+const shareFilesSelect = document.getElementById('share-files-select');
+const shareFilesInput = document.getElementById('share-files');
+const toggleFallback = document.getElementById('toggle-fallback');
+const manualShareInput = document.getElementById('manual-share-input');
+const encryptBtn = document.getElementById('encrypt-btn');
+const dynamicTextareas = document.getElementById('dynamic-textareas');
+const addShareBtn = document.getElementById('add-share');
+const removeShareBtn = document.getElementById('remove-share');
+const encryptedFileSelect = document.getElementById('encrypted-file-select');
+const encryptedFileInput = document.getElementById('encrypted-file');
+const decryptBtn = document.getElementById('decrypt-btn');
+
+let selectedFile = null;
+let useManualInput = false;
+let shareCount = 2;
+let selectedEncryptedFile;
+
+// --- UI INTERACTIONS ---
+
+// Toggle between backup and restore tabs
+const toggleTab = (showBackup) => {
+    backupContent.classList.toggle('active', showBackup);
+    restoreContent.classList.toggle('active', !showBackup);
+    backupTab.classList.toggle('active-tab', showBackup);
+    restoreTab.classList.toggle('active-tab', !showBackup);
+};
+
+backupTab.addEventListener('click', () => toggleTab(true));
+restoreTab.addEventListener('click', () => toggleTab(false));
+
+toggleFallback.addEventListener('change', (event) => {
+    manualShareInput.classList.toggle('hidden', !event.target.checked);
+    shareFilesSelect.classList.toggle('hidden', event.target.checked);
+    useManualInput=!useManualInput
+});
+
+// Display notifications
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.textContent = message;
+    Object.assign(notification.style, {
+        position: 'relative',
+        backgroundColor: '#007BFF',
+        color: 'white',
+        padding: '10px',
+        marginTop: '10px',
+        borderRadius: '5px',
+        boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)'
+    });
+    document.getElementById('notification-container').appendChild(notification);
+    setTimeout(() => notification.remove(), 15000);
+}
+
+// --- FILE HANDLING ---
+
+
+document.getElementById('file-select').addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', (event) => {
+    selectedFile = event.target.files[0];
+    document.getElementById('file-select').innerText += " ☑️"
+});
+
+// --- FILE ENCRYPTION ---
+
+// Encrypt selected file and split the key into shares
+encryptBtn.addEventListener('click', async () => {
+    const numShares = parseInt(document.getElementById('shares').value);
+    const threshold = parseInt(document.getElementById('threshold').value);
+    const headerText = shareHeader.value.trim() || 'Please call SD for details';
+
+    if (!selectedFile) {
+        alert('Please select a file.');
+        return;
+    }
+
+    const key = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    const rawKey = await subtle.exportKey('raw', key);
+    const hexKey = arrayBufferToHex(rawKey);
+    console.log(`Hex key is ${hexKey}`)
+
+    const shares = secrets.share(hexKey, numShares, threshold);
+    const arrayBuffer = await selectedFile.arrayBuffer();
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+
+    const encryptedData = await subtle.encrypt({ name: 'AES-GCM', iv }, key, arrayBuffer);
+    const blob = new Blob([encryptedData, iv], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `secret.zip.sss`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    showNotification(`secret.zip.sss has been downloaded`);
+
+    shares.forEach((share, index) => {
+        const wordList2 = hexToWordList(share);
+        const shareContent = `${headerText}\n---- BEGIN SHARE ----\n${wordList2.join(' ')}\n---- END SHARE ----`;
+        const txtBlob = new Blob([shareContent], { type: 'text/plain' });
+        const txtUrl = URL.createObjectURL(txtBlob);
+
+        const shareLink = document.createElement('a');
+        shareLink.href = txtUrl;
+        shareLink.download = `sss-part-${index + 1}.txt`;
+        shareLink.style.display = 'none';
+        document.body.appendChild(shareLink);
+        shareLink.click();
+        showNotification(`sss-part-${index + 1}.txt has been downloaded`);
+    });
+});
+
+// --- DYNAMIC SHARE TEXTAREAS ---
+
+// Create dynamic share textareas for manual decryption input
+function createShareTextarea(shareNumber) {
+    const textarea = document.createElement('textarea');
+    textarea.id = `share${shareNumber}`;
+    textarea.classList = "styled-input"
+    textarea.placeholder = `Rentrer les mots de la part ${shareNumber}`;
+    dynamicTextareas.appendChild(textarea);
+}
+
+// Initialize with 2 textareas
+for (let i = 1; i <= shareCount; i++) {
+    createShareTextarea(i);
+}
+
+// Add or remove share textareas
+addShareBtn.addEventListener('click', () => {
+    shareCount++;
+    createShareTextarea(shareCount);
+});
+
+removeShareBtn.addEventListener('click', () => {
+    if (shareCount > 1) {
+        dynamicTextareas.removeChild(dynamicTextareas.lastChild);
+        shareCount--;
+    }
+});
+
+// --- FILE DECRYPTION ---
+
+encryptedFileSelect.addEventListener('click', () => {
+    encryptedFileInput.click(); // This opens the file selection dialog
+});
+
+shareFilesSelect.addEventListener('click', () => {
+    shareFilesInput.click(); // This opens the file selection dialog
+});
+
+encryptedFileInput.addEventListener('change', (event) => {
+    selectedEncryptedFile = event.target.files[0];
+    document.getElementById('encrypted-file-select').innerText += " ☑️"
+});
+
+shareFilesInput.addEventListener('change', (event) => {
+    document.getElementById('share-files-select').innerText += " ☑️"
+});
+
+
+// Decrypt the selected encrypted file
+decryptBtn.addEventListener('click', async () => {
+    if (!selectedEncryptedFile) {
+        alert('Please select an encrypted file.');
+        return;
+    }
+
+    let shares = [];
+
+    if (!useManualInput) {
+        const files = shareFilesInput.files;
+        if (files.length < 2) {
+            alert('Please upload at least 2 share files.');
+            return;
+        }
+
+        for (let i = 0; i < files.length; i++) {
+            const text = await files[i].text();
+            const shareData = text.match(/---- BEGIN SHARE ----([\s\S]*?)---- END SHARE ----/);
+            if (shareData) {
+                shares.push(wordListToHex(shareData[1].trim().split(' ')));
+            }
+        }
+    } else {
+        for (let i = 1; i <= shareCount; i++) {
+            const shareValue = document.getElementById(`share${i}`).value;
+            if (shareValue) {
+                shares.push(wordListToHex(shareValue.trim().split(' ')));
+            }
+        }
+    }
+
+    if (shares.length < 2) {
+        alert('Please provide at least 2 shares for decryption.');
+        return;
+    }
+
+    const reconstructedKeyHex = secrets.combine(shares);
+    console.log(`Hex key is ${reconstructedKeyHex}`)
+    const keyArrayBuffer = hexToArrayBuffer(reconstructedKeyHex);
+    const key = await subtle.importKey('raw', keyArrayBuffer, { name: 'AES-GCM' }, true, ['decrypt']);
+
+    const arrayBuffer = await selectedEncryptedFile.arrayBuffer();
+    const iv = new Uint8Array(arrayBuffer.slice(-12));
+    const encryptedData = arrayBuffer.slice(0, -12);
+
+    try {
+        const decryptedData = await subtle.decrypt({ name: 'AES-GCM', iv }, key, encryptedData);
+        const blob = new Blob([decryptedData], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `secret.zip`;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        showNotification(`secret.zip has been downloaded`);
+    } catch (error) {
+        alert('Decryption failed. Please ensure you have the correct shares.');
+        console.error('Decryption error:', error);
+    }
+});
+    </script>
+</body>
+</html>
